@@ -1,0 +1,71 @@
+name: Bug report
+description: Report a reproducible problem with the library.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include passwords, API keys, tokens, private data, or other credentials.
+  - type: input
+    id: package-version
+    attributes:
+      label: Library version
+      description: Which installed version are you using?
+      placeholder: "e.g. 1.2.3"
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "e.g. 3.12"
+    validations:
+      required: true
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: backend
+    attributes:
+      label: Backend or integration
+      description: Name the backend or integration involved, or write "Not applicable".
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps or minimal example
+      description: Include the smallest example that reproduces the problem.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or traceback
+      description: Remove any credentials or private data before posting.
+      render: text
+    validations:
+      required: false
