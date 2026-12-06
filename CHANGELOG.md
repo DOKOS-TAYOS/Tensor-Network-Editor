@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Security
+
+- Raise isolated build requirements to setuptools 84.1.0+ and wheel 0.46.2+, and the development pytest floor to 9.0.3+.
+
 ## [1.1.0] - 2026-06-23
 
 ### Security
