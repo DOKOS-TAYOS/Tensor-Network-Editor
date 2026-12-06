@@ -60,7 +60,7 @@ jobs:
                   version = parsed.public
               lines.append(f"{name}=={version}")
           Path(os.environ["RUNNER_TEMP"], "resolved-extra.txt").write_text(
-              "\\n".join(lines) + "\\n", encoding="utf-8"
+              "\n".join(lines) + "\n", encoding="utf-8"
           )
           PY
           python -m pip_audit --no-deps --disable-pip --strict -r "$RUNNER_TEMP/resolved-extra.txt"
