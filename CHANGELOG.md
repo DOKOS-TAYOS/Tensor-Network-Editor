@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Security
 
+- Require PyTorch 2.15.0 or newer and filelock 4.3.0 or newer in the
+  optional PyTorch and TensorKrowch extras. Verify the CPU backend extras
+  in a focused dependency-change CI workflow.
+
 - Raise isolated build requirements to setuptools 84.1.0+ and wheel 0.46.2+, and the development pytest floor to 9.0.3+.
 
 ## [1.1.0] - 2026-06-23
