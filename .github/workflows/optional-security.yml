@@ -1,0 +1,66 @@
+name: Optional backend dependency security
+on:
+  pull_request:
+    paths:
+      - pyproject.toml
+      - '.github/workflows/optional-security.yml'
+  push:
+    branches: [main]
+    paths:
+      - pyproject.toml
+      - '.github/workflows/optional-security.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  torch-extras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install corrected CPU PyTorch and optional extras
+        run: |
+          python -m venv .venv
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install "torch>=2.15.0" --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -m pip install -e ".[dev,torch,tensorkrowch]"
+          .venv/bin/python -m pip check
+          .venv/bin/python -c "import torch, tensorkrowch; print(torch.__version__)"
+      - name: Test heavy backend execution
+        run: python -m pytest -q -m heavy_backend
+      - name: Audit resolved extra dependencies
+        run: |
+          # PyPI does not publish the official +cpu local wheel. Audit its
+          # verified upstream public version and all other exact installed versions.
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+          from packaging.version import Version
+
+          packages = json.loads(subprocess.check_output(
+              [sys.executable, "-m", "pip", "list", "--format=json",
+               "--local", "--exclude-editable"], text=True
+          ))
+          lines = []
+          for package in packages:
+              name, version = package["name"], package["version"]
+              if name.lower() == "torch":
+                  parsed = Version(version)
+                  assert parsed.local == "cpu" and parsed >= Version("2.15.0")
+                  print(f"Auditing official CPU wheel {version} as upstream {parsed.public}")
+                  version = parsed.public
+              lines.append(f"{name}=={version}")
+          Path(os.environ["RUNNER_TEMP"], "resolved-extra.txt").write_text(
+              "\n".join(lines) + "\n", encoding="utf-8"
+          )
+          PY
+          python -m pip_audit --no-deps --disable-pip --strict -r "$RUNNER_TEMP/resolved-extra.txt"

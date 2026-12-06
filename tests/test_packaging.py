@@ -100,7 +100,14 @@ def test_project_metadata_declares_required_matplotlib_dependency_and_backend_ex
 
     assert "matplotlib>=3.8" in dependencies
     assert optional_dependencies["numpy"] == ["numpy>=1.24"]
-    assert optional_dependencies["torch"] == ["torch>=2.0"]
+    assert optional_dependencies["torch"] == [
+        "torch>=2.15.0",
+        "filelock>=4.3.0",
+        "setuptools>=84.1.0",
+    ]
+    assert set(optional_dependencies["torch"]) <= set(
+        optional_dependencies["tensorkrowch"]
+    )
     assert "png" not in optional_dependencies
 
 
