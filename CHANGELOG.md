@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [1.1.1] - Pending release
+## [1.1.1] - 2026-12-07
 
 ### Security
 
