@@ -6,6 +6,7 @@ authors:
   - family-names: "Mata Ali"
     given-names: "Alejandro"
 version: "1.1.1"
+date-released: "2026-12-07"
 repository-code: "https://github.com/DOKOS-TAYOS/Tensor-Network-Editor"
 url: "https://github.com/DOKOS-TAYOS/Tensor-Network-Editor"
 license: "MIT"
