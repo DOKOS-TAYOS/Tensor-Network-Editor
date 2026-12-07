@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    tags: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -56,14 +58,17 @@ jobs:
           & $env:VENV_PYTHON -m pip install -e ".[dev]"
 
       - name: Run Ruff
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: |
           & $env:VENV_PYTHON -m ruff check .
 
       - name: Run source security lint
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: |
           & $env:VENV_PYTHON -m ruff check src --select S
 
       - name: Check Ruff formatting
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         run: |
           & $env:VENV_PYTHON -m ruff format --check .
 
@@ -219,6 +224,7 @@ jobs:
         with:
           name: dist-py3.12
           path: dist/
+          retention-days: 3
 
   heavy-backends:
     name: Heavy backends (manual)
