@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.1] - Pending release
+
 ### Security
 
 - Require PyTorch 2.15.0 or newer and filelock 4.3.0 or newer in the
