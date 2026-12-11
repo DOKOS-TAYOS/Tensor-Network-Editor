@@ -2,16 +2,16 @@ version: 2
 updates:
   - package-ecosystem: "pip"
     directory: "/"
+    # Preserve support for existing compatible dependency versions.
+    versioning-strategy: "widen"
     schedule:
       interval: "weekly"
       day: "monday"
       time: "04:05"
       timezone: "Europe/Madrid"
-    ignore:
+    allow:
       - dependency-name: "*"
-        update-types:
-          - "version-update:semver-patch"
-          - "version-update:semver-minor"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -20,8 +20,6 @@ updates:
       day: "monday"
       time: "04:30"
       timezone: "Europe/Madrid"
-    ignore:
+    allow:
       - dependency-name: "*"
-        update-types:
-          - "version-update:semver-patch"
-          - "version-update:semver-minor"
+        update-types: ["version-update:semver-major"]
