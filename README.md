@@ -153,40 +153,101 @@ browser-served editor remains the core interface and compatibility target.
 ## Minimal Installation
 
 The PyPI package name is `tensor-network-editor`. The Python import package is
-`tensor_network_editor`.
+`tensor_network_editor`. Use Python 3.11 or newer. No Node.js or cloud service
+is required for normal use.
 
-PowerShell:
+**Commands:** [Install](#minimal-installation) · [First editor session](#basic-use) · [Save JSON and code from Python](#save-json-and-code-from-python) · [Documentation](#documentation).
+
+From a new project directory, create a virtual environment and install the
+published package. Windows PowerShell:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -U pip
-python -m pip install tensor-network-editor
+.\.venv\Scripts\python.exe -m pip install tensor-network-editor
+.\.venv\Scripts\tensor-network-editor.exe --help
 ```
 
-Bash:
+Linux/Bash:
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -U pip
-python -m pip install tensor-network-editor
+.venv/bin/python -m pip install tensor-network-editor
+.venv/bin/tensor-network-editor --help
 ```
 
-For backend extras such as `tensor-network-editor[numpy]` and
-`tensor-network-editor[torch]`, automatic planner support, source installs,
-and development setup, read [docs/installation.md](docs/installation.md).
+The last command lists the supported CLI commands. Stop if installation fails.
+For backend extras, automatic planner support and development setup, see
+[installation](docs/installation.md).
+
+### Install from source (alternative)
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/DOKOS-TAYOS/Tensor-Network-Editor.git
+cd Tensor-Network-Editor
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\tensor-network-editor.exe --help
+```
+
+Linux/Bash:
+
+```bash
+git clone https://github.com/DOKOS-TAYOS/Tensor-Network-Editor.git
+cd Tensor-Network-Editor
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+.venv/bin/tensor-network-editor --help
+```
+
+Use the source checkout for the repository's example files and developer
+checks; see [development setup](docs/installation.md#development-setup).
 
 ## Basic Use
 
-Launch the visual editor:
+### First editor session
 
-```bash
-tensor-network-editor edit
+From the directory containing the prepared environment, launch the editor:
+
+```powershell
+.\.venv\Scripts\tensor-network-editor.exe edit
 ```
 
-This command starts a local server and waits until you press `Done` or
-`Cancel` in the editor session.
+```bash
+.venv/bin/tensor-network-editor edit
+```
+
+The command starts a local server, opens the browser and waits for `Done` or
+`Cancel`. Keep the terminal open. For a first design:
+
+1. Keep the default backend, add two tensors with N or the toolbar.
+2. Select each tensor and add an index of dimension 3 using I or the sidebar.
+3. Connect the matching indices; add one free index to each tensor if desired.
+4. Save the JSON design using the File menu in a new destination, and review
+   the generated Python code in the editor. Press Done to confirm or Cancel
+   to end the session without confirming the result.
+5. Reopen the saved JSON with the load command below. Choose a backend and
+   save the generated code to a separate new file.
+
+See the [first-use guide](docs/getting-started.md) and
+[user guide](docs/user-guide.md). The output is a reusable design and
+backend-specific Python code, not an automatically executed contraction.
+Install the matching backend before running generated code.
+
+For the remaining CLI examples in this README, activate the environment if
+you use the bare command name (or replace it with its explicit executable):
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+source .venv/bin/activate
+```
+
+If PowerShell activation is restricted, use the explicit executable paths
+above rather than changing execution policy.
 
 Open the same local editor in a native `pywebview` window:
 
@@ -264,12 +325,26 @@ if __name__ == "__main__":
     main()
 ```
 
-Build a small network directly from Python:
+### Save JSON and code from Python
+
+Save this as `first_network.py` in the installed environment's project
+directory. It uses a fresh subdirectory, creates a two-tensor design and
+generates NumPy einsum code without launching the editor or executing the
+generated program.
 
 ```python
-from tensor_network_editor import NetworkBuilder
+from pathlib import Path
+from tempfile import mkdtemp
 
+from tensor_network_editor import (
+    EngineName,
+    NetworkBuilder,
+    generate_code,
+    load_spec,
+    save_spec,
+)
 
+folder = Path(mkdtemp(prefix="tn-editor-", dir="."))
 builder = NetworkBuilder("demo")
 a = builder.tensor("A")
 a.index("i", 2)
@@ -279,7 +354,29 @@ b.index("x", 3)
 b.index("j", 4)
 builder.connect(a["x"], b["x"], name="bond_x")
 spec = builder.build()
+design = folder / "network.json"
+save_spec(spec, path=design)
+result = generate_code(load_spec(design), engine=EngineName.EINSUM_NUMPY)
+(folder / "generated_network.py").write_text(result.code, encoding="utf-8")
+print(folder.resolve())
 ```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe first_network.py
+```
+
+Linux/Bash:
+
+```bash
+.venv/bin/python first_network.py
+```
+
+The printed directory should contain `network.json` and `generated_network.py`.
+Inspect the generated program; install the NumPy extra to execute NumPy code
+if it is not already available. These examples describe the current API;
+a fresh GUI session has not been independently executed for this README update.
 
 Generate code without opening the editor:
 
