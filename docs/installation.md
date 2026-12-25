@@ -91,6 +91,14 @@ You can combine extras:
 python -m pip install "tensor-network-editor[numpy,quimb]"
 ```
 
+The backend extras accept compatible releases within the current API series:
+TensorNetwork 0.4.x (the original upstream is archived; legacy compatibility),
+Quimb 1.x, TensorKrowch 1.x, and PyTorch 2.x from the reviewed security floor
+2.15.0. They are ranges, not exact-version locks; the separate Microsoft Store
+build has its own assessed runtime dependency closure and does not bundle these
+optional tensor-network backends. Compatibility of a particular environment
+depends on its resolved dependencies and the applicable CI results.
+
 Use backend extras when you want generated code to run in the same environment.
 If you only want to generate source text, the editor can still do that without
 installing the backend package.
@@ -144,7 +152,7 @@ Optional backend checks used by CI:
 PowerShell:
 
 ```powershell
-python -m pip install -e ".[dev,tensornetwork,quimb]"
+python -m pip install -e ".[dev,numpy,tensornetwork,quimb]"
 $env:TNE_REQUIRE_OPTIONAL_BACKENDS = "1"
 python -m pytest -q -m optional_backend
 Remove-Item Env:\TNE_REQUIRE_OPTIONAL_BACKENDS
@@ -153,7 +161,7 @@ Remove-Item Env:\TNE_REQUIRE_OPTIONAL_BACKENDS
 Bash:
 
 ```bash
-python -m pip install -e ".[dev,tensornetwork,quimb]"
+python -m pip install -e ".[dev,numpy,tensornetwork,quimb]"
 TNE_REQUIRE_OPTIONAL_BACKENDS=1 python -m pytest -q -m optional_backend
 ```
 
