@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - Pending release
+
+### Changed
+
+- Exercise conventional Python 3.14 in CI, retain core Python 3.11/3.12 and
+  balanced backend 3.12 coverage, and keep dependency audits blocking.
+- Bound optional tensor-network/PyTorch extras to their current API series,
+  clarify the separate Store lock, and remove the obsolete planner extra from
+  contributor/CI installation commands.
+
+### Fixed
+
+- Preserve filesystem access errors when loading drafts and catalogs instead of
+  treating inaccessible paths as absent under Python 3.14.
+
 ## [1.1.1] - 2026-12-07
 
 ### Security

@@ -154,7 +154,9 @@ browser-served editor remains the core interface and compatibility target.
 
 The PyPI package name is `tensor-network-editor`. The Python import package is
 `tensor_network_editor`. Use Python 3.11 or newer. No Node.js or cloud service
-is required for normal use.
+is required for normal use. Python 3.14 is the maintained-runtime CI target;
+3.11 and 3.12 remain compatibility targets. Backend extras use compatible
+version ranges rather than Microsoft Store-specific pins.
 
 **Commands:** [Install](#minimal-installation) · [First editor session](#basic-use) · [Save JSON and code from Python](#save-json-and-code-from-python) · [Documentation](#documentation).
 

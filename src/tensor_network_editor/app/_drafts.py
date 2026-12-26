@@ -35,12 +35,12 @@ def load_project_draft(draft_path: StrPath) -> JsonDict | None:
         context={"path": resolved_path},
         emit_start=False,
     ) as success_context:
-        if not resolved_path.exists():
+        try:
+            raw_payload = json.loads(resolved_path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
             success_context["status"] = "missing"
             log_branch(LOGGER, "No project draft found on disk")
             return None
-        try:
-            raw_payload = json.loads(resolved_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             log_branch(
                 LOGGER,

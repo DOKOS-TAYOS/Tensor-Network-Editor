@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.14"]
     defaults:
       run:
         shell: pwsh
@@ -54,8 +54,13 @@ jobs:
           & $env:VENV_PYTHON -m pip install --upgrade pip
 
       - name: Install project with development dependencies
+        id: install
         run: |
           & $env:VENV_PYTHON -m pip install -e ".[dev]"
+
+      - name: Check installed dependencies
+        run: |
+          & $env:VENV_PYTHON -m pip check
 
       - name: Run Ruff
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
@@ -80,19 +85,23 @@ jobs:
         run: |
           & $env:VENV_PYTHON -m pyright
 
-      - name: Run dependency security audit
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
-        run: |
-          & $env:VENV_PYTHON -m pip_audit --skip-editable
-
       - name: Run tests
         run: |
           & $env:VENV_PYTHON -m pytest -q
 
+      - name: Run dependency security audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.os == 'ubuntu-latest' && (matrix.python-version == '3.12' || matrix.python-version == '3.14') }}
+        run: |
+          & $env:VENV_PYTHON -m pip_audit --skip-editable
+
   optional-backends:
-    name: Optional backends (balanced)
+    name: Optional backends (balanced, Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
     defaults:
       run:
         shell: pwsh
@@ -103,7 +112,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
 
       - name: Create virtual environment
@@ -112,9 +121,11 @@ jobs:
           "VENV_PYTHON=.venv/bin/python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Install balanced optional dependencies
+        id: install
         run: |
           & $env:VENV_PYTHON -m pip install --upgrade pip
-          & $env:VENV_PYTHON -m pip install -e ".[dev,planner,tensornetwork,quimb]"
+          & $env:VENV_PYTHON -m pip install -e ".[dev,numpy,tensornetwork,quimb]"
+          & $env:VENV_PYTHON -m pip check
 
       - name: Verify balanced optional modules are importable
         run: |
@@ -124,6 +135,11 @@ jobs:
         run: |
           $env:TNE_REQUIRE_OPTIONAL_BACKENDS = "1"
           & $env:VENV_PYTHON -m pytest -q -m optional_backend
+
+      - name: Audit resolved balanced backends
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          & $env:VENV_PYTHON -m pip_audit --skip-editable
 
   browser-e2e:
     name: Browser E2E (${{ matrix.os }})
@@ -143,7 +159,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: pip
 
       - name: Create virtual environment
@@ -185,7 +201,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: pip
 
       - name: Create build virtual environment
@@ -222,7 +238,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: dist-py3.12
+          name: dist-py3.14
           path: dist/
           retention-days: 3
 

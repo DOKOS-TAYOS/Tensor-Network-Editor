@@ -15,7 +15,7 @@ from ...models import NetworkSpec
 from ...types import JSONValue, StrPath
 from ...validation import ensure_valid_spec
 from .._logging import log_branch, log_operation
-from ..io._io import read_utf8_text, write_utf8_text
+from ..io._io import path_present, read_utf8_text, write_utf8_text
 from ..io._serialization import deserialize_spec, serialize_spec
 from ._template_catalog import (
     TemplateDefinition,
@@ -93,7 +93,7 @@ def load_project_template_catalog(
         context={"path": catalog_path},
         emit_start=False,
     ) as success_context:
-        if not catalog_path.exists():
+        if not path_present(catalog_path):
             success_context["status"] = "missing"
             log_branch(LOGGER, "Project template catalog not found on disk")
             return ProjectTemplateCatalog(path=catalog_path, entries={}, warnings=[])
