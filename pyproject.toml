@@ -62,7 +62,7 @@ Issues = "https://github.com/DOKOS-TAYOS/Tensor-Network-Editor/issues"
 
 [project.optional-dependencies]
 numpy = ["numpy>=1.24"]
-torch = ["torch>=2.15.0", "filelock>=4.3.0", "setuptools>=84.1.0"]
+torch = ["torch>=2.15.0,<3", "filelock>=4.3.0", "setuptools>=84.1.0"]
 dev = [
   "build>=1.2",
   "mypy>=1.10",
@@ -72,9 +72,9 @@ dev = [
   "ruff>=0.6",
   "twine>=5.1",
 ]
-tensornetwork = ["tensornetwork>=0.4"]
-quimb = ["quimb>=1.7"]
-tensorkrowch = ["tensorkrowch>=1.1", "torch>=2.15.0", "filelock>=4.3.0", "setuptools>=84.1.0"]
+tensornetwork = ["tensornetwork>=0.4,<0.5"]
+quimb = ["quimb>=1.7,<2"]
+tensorkrowch = ["tensorkrowch>=1.1,<2", "torch>=2.15.0,<3", "filelock>=4.3.0", "setuptools>=84.1.0"]
 desktop = ["pywebview>=6.2.1,<7"]
 
 [project.scripts]

@@ -101,14 +101,37 @@ def test_project_metadata_declares_required_matplotlib_dependency_and_backend_ex
     assert "matplotlib>=3.8" in dependencies
     assert optional_dependencies["numpy"] == ["numpy>=1.24"]
     assert optional_dependencies["torch"] == [
-        "torch>=2.15.0",
+        "torch>=2.15.0,<3",
         "filelock>=4.3.0",
         "setuptools>=84.1.0",
     ]
     assert set(optional_dependencies["torch"]) <= set(
         optional_dependencies["tensorkrowch"]
     )
+    assert optional_dependencies["tensornetwork"] == ["tensornetwork>=0.4,<0.5"]
+    assert optional_dependencies["quimb"] == ["quimb>=1.7,<2"]
+    assert "tensorkrowch>=1.1,<2" in optional_dependencies["tensorkrowch"]
     assert "png" not in optional_dependencies
+    assert "planner" not in optional_dependencies
+
+
+def test_ci_uses_declared_backend_extras_and_maintained_runtime() -> None:
+    root = Path.cwd()
+    extras = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]["optional-dependencies"]
+    for path in (
+        root / ".github" / "workflows" / "ci.yml",
+        root / ".github" / "workflows" / "optional-security.yml",
+        root / "CONTRIBUTING.md",
+    ):
+        contents = path.read_text(encoding="utf-8")
+        for group in re.findall(r'install -e "\.\[([^"]+)\]"', contents):
+            assert set(group.split(",")) <= extras.keys(), path
+    ci_text = (root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert 'python-version: ["3.11", "3.12", "3.14"]' in ci_text
+    assert 'python-version: ["3.12", "3.14"]' in ci_text
+    assert "-m pip check" in ci_text
 
 
 def test_project_metadata_and_ci_enable_dependency_audits() -> None:
@@ -330,3 +353,11 @@ print(json.dumps({
     assert payload["after_io"]["io"] is True
     assert payload["after_io"]["analysis"] is False
     assert payload["after_analysis"]["analysis"] is True
+
+
+def test_release_version_matches_citation_and_changelog() -> None:
+    version = tensor_network_editor.__version__
+    citation = (Path.cwd() / "CITATION.cff").read_text(encoding="utf-8")
+    changelog = (Path.cwd() / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f'version: "{version}"' in citation.splitlines()
+    assert f"## [{version}]" in changelog

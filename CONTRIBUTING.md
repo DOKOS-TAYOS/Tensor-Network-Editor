@@ -27,10 +27,15 @@ python -m pip install -e ".[dev]"
 Install optional extras only when you need them, for example:
 
 ```bash
-python -m pip install -e ".[dev,planner,tensornetwork,quimb]"
+python -m pip install -e ".[dev,numpy,tensornetwork,quimb]"
 ```
 
 ## Before Sending Changes
+
+CI checks Python 3.11 and 3.12 as compatibility runtimes and exercises the
+maintained 3.14 runtime for core, backend, browser and package checks. Use a
+conventional (GIL-enabled) interpreter for the 3.14 target. Runtime resolution
+remains flexible; the separately reviewed Store environment uses its own lock.
 
 Run these from the repository root:
 
